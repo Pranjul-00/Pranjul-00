@@ -1,7 +1,2 @@
-<a href="https://pranjul-00.github.io/Pranjul-00/" title="Open the interactive race and leaderboard">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="spa-night.gif">
-  <source media="(prefers-color-scheme: light)" srcset="spa-day.gif">
-  <img alt="At Spa, Hamilton’s No. 44 carries Django and Verstappen’s No. 33 carries Rust. A helicopter passes overhead, rain falls and marshals wave yellow and green flags as a car runs wide and recovers. The trackside board shows my merged pull requests across rust-lang (3), Django (1), uutils (1) and CachyOS (1)." src="spa-day.gif" width="100%">
-</picture>
-</a>
+<div><a href="https://pranjul-00.github.io/Pranjul-00/" title="Open race replay controls"><picture><source media="(prefers-color-scheme: dark)" srcset="spa-night.gif"><img align="absbottom" src="spa-day.gif" width="100%" alt="Hamilton’s Django Ferrari and Verstappen’s Rust Red Bull race up Eau Rouge at Spa."></picture></a></div>
+<div><a href="https://github.com/search?type=pullrequests&amp;q=is%3Apr%20is%3Amerged%20author%3APranjul-00%20org%3Arust-lang" title="rust-lang · 3 merged PRs"><img align="absbottom" width="25%" src="grid/rust-lang.svg" alt="rust-lang · 3 merged PRs"></a><a href="https://github.com/search?type=pullrequests&amp;q=is%3Apr%20is%3Amerged%20author%3APranjul-00%20org%3Adjango" title="Django · 1 merged PR"><img align="absbottom" width="25%" src="grid/django.svg" alt="Django · 1 merged PR"></a><a href="https://github.com/search?type=pullrequests&amp;q=is%3Apr%20is%3Amerged%20author%3APranjul-00%20org%3Auutils" title="uutils · 1 merged PR"><img align="absbottom" width="25%" src="grid/uutils.svg" alt="uutils · 1 merged PR"></a><a href="https://github.com/search?type=pullrequests&amp;q=is%3Apr%20is%3Amerged%20author%3APranjul-00%20org%3ACachyOS" title="CachyOS · 1 merged PR"><img align="absbottom" width="25%" src="grid/CachyOS.svg" alt="CachyOS · 1 merged PR"></a></div>
