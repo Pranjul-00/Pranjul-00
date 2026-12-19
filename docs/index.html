@@ -81,7 +81,7 @@ function show(next){
   video.currentTime=heldTime
   if(play)video.play()
  }
- video.src='spa-'+theme+'.mp4'
+ video.src='spa-'+theme+'.mp4'+(theme==='night'?'?v=moon-1':'')
 }
 for(const b of buttons)b.onclick=()=>show(b.textContent.toLowerCase())
 slider.oninput=()=>show('preview')
