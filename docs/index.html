@@ -2,7 +2,7 @@
 <style>
 body{background:#0d1117;color:white;font:14px system-ui;margin:5vh auto;width:min(94vw,896px)}
 body.day{background:white;color:#1f2328}
-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
 strong{margin-right:auto}button{font:inherit;border:1px solid #848d9780;border-radius:6px;background:transparent;color:inherit;padding:5px 14px;cursor:pointer}button[aria-pressed=true]{background:#2168cc;color:white}
 article{border:1px solid #848d9755;padding:2.5%;border-radius:6px}
 video{width:100%;display:block;aspect-ratio:3/2}
@@ -11,9 +11,14 @@ video{width:100%;display:block;aspect-ratio:3/2}
 .track a{position:absolute;left:2.22%;width:23.11%;height:5.16%}
 .track a:hover,.track a:focus-visible{outline:2px solid #ffe36a;background:#ffe36a22}
 
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}</style>
-<header><strong>Pranjul-00 / Spa</strong><button>Day</button><button>Night</button></header>
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.clock{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+input{flex:1;min-width:120px;accent-color:#d9a536}
+output{font-variant-numeric:tabular-nums;min-width:154px}
+@media(max-width:650px){header{gap:6px}header strong{width:100%}button{padding:5px 9px}}
+</style>
+<header><strong>Pranjul-00 / Spa</strong><button>Auto</button><button>Dawn</button><button>Day</button><button>Afternoon</button><button>Dusk</button><button>Night</button></header>
 <article><div class="track"><video aria-label="Spa open source race" autoplay muted playsinline loop></video></div></article>
+<div class="clock"><output></output><input aria-label="Preview local time" type="range" min="0" max="1439"></div>
 <nav>
 <button id="pause">Pause</button><button data-time="2.4">Flyover</button>
 <button data-time="11">Rain</button><button data-time="24.2">Yellow flag</button>
@@ -42,17 +47,45 @@ for (const button of document.querySelectorAll('[data-time]')) {
   video.play()
  }
 }
-function show(theme){
- document.body.className=theme
- const time=video.currentTime, play=!video.src||!video.paused
- video.autoplay=play
- video.onloadedmetadata=()=>{video.currentTime=time;if(play) video.play()}
- video.src='spa-'+theme+'.mp4'
- for (const b of document.querySelectorAll('header button')){
- const value=b.textContent.toLowerCase()
- b.setAttribute('aria-pressed',value===theme)
- b.onclick=()=>show(value)
- }
+const phases={dawn:300,day:420,afternoon:960,dusk:1080,night:1200}
+const buttons=document.querySelectorAll('header button')
+const slider=document.querySelector('input')
+const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+let mode='auto',current=''
+function localTime(date=new Date()){
+ const [hour,minute]=clock.format(date).split(':').map(Number)
+ return hour*60+minute
 }
-show(matchMedia('(prefers-color-scheme:dark)').matches?'night':'day')
+function phaseAt(minute){
+ let phase='night'
+ for(const [name,start] of Object.entries(phases))if(minute>=start)phase=name
+ return phase
+}
+let heldTime=0
+function show(next){
+ mode=next
+ if(mode==='auto')slider.value=localTime()
+ else if(mode!=='preview')slider.value=phases[mode]
+ const minute=Number(slider.value)
+ const theme=phaseAt(minute)
+ const hhmm=new Date(minute*60000).toISOString().slice(11,16)
+ document.querySelector('output').textContent=hhmm+' · '+(mode==='auto'?'Local':'Preview')+' · '+theme
+ for(const b of buttons)b.setAttribute('aria-pressed',b.textContent.toLowerCase()===(mode==='auto'?'auto':theme))
+ if(current===theme)return
+ document.body.className=['day','afternoon'].includes(theme)?'day':'night'
+ const play=!current||!video.paused||(video.readyState===0 && video.autoplay)
+ if(video.readyState>0)heldTime=video.currentTime
+ current=theme
+ video.autoplay=play
+ video.onloadedmetadata=()=>{
+  video.currentTime=heldTime
+  if(play)video.play()
+ }
+ video.src='spa-'+theme+'.mp4'
+}
+for(const b of buttons)b.onclick=()=>show(b.textContent.toLowerCase())
+slider.oninput=()=>show('preview')
+show('auto')
+setInterval(()=>{if(mode==='auto')show('auto')},10000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && mode==='auto')show('auto')})
 </script>
