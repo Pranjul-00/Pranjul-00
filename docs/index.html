@@ -1,0 +1,54 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spa • Pranjul-00</title>
+<style>
+body{background:#0d1117;color:white;font:14px system-ui;margin:5vh auto;width:min(94vw,896px)}
+body.day{background:white;color:#1f2328}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+strong{margin-right:auto}button{font:inherit;border:1px solid #848d9780;border-radius:6px;background:transparent;color:inherit;padding:5px 14px;cursor:pointer}button[aria-pressed=true]{background:#2168cc;color:white}
+article{border:1px solid #848d9755;padding:2.5%;border-radius:6px}
+video{width:100%;display:block;aspect-ratio:3/2}
+
+.track{position:relative}
+.track a{position:absolute;left:2.22%;width:23.11%;height:5.16%}
+.track a:hover,.track a:focus-visible{outline:2px solid #ffe36a;background:#ffe36a22}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}</style>
+<header><strong>Pranjul-00 / Spa</strong><button>Day</button><button>Night</button></header>
+<article><div class="track"><video aria-label="Spa open source race" autoplay muted playsinline loop></video></div></article>
+<nav>
+<button id="pause">Pause</button><button data-time="2.4">Flyover</button>
+<button data-time="11">Rain</button><button data-time="24.2">Yellow flag</button>
+<button data-time="33.2">Final duel</button></nav>
+<script>
+const track=document.querySelector('.track')
+;['rust-lang','django','uutils','CachyOS'].forEach((org,row)=>{
+ const link=document.createElement('a')
+ link.style.top=(192+31*row)/6+'%'
+ link.href='https://github.com/search?type=pullrequests&q='+encodeURIComponent('is:pr is:merged author:Pranjul-00 org:'+org)
+ link.target='_blank'
+ link.rel='noopener'
+ link.title='View merged PRs in '+org
+ link.setAttribute('aria-label',link.title)
+ track.append(link)
+})
+const video=document.querySelector('video')
+const pause=document.querySelector('#pause')
+pause.onclick=()=>video.paused?video.play():video.pause()
+video.onpause=()=>pause.textContent='Play'
+video.onplay=()=>pause.textContent='Pause'
+for (const button of document.querySelectorAll('[data-time]')) {
+ button.onclick=()=>{video.currentTime=Number(button.dataset.time);video.play()}
+}
+function show(theme){
+ document.body.className=theme
+ const time=video.currentTime, play=!video.src||!video.paused
+ video.autoplay=play
+ video.onloadedmetadata=()=>{video.currentTime=time;if(play) video.play()}
+ video.src='spa-'+theme+'.mp4'
+ for (const b of document.querySelectorAll('header button')){
+ const value=b.textContent.toLowerCase()
+ b.setAttribute('aria-pressed',value===theme)
+ b.onclick=()=>show(value)
+ }
+}
+show(matchMedia('(prefers-color-scheme:dark)').matches?'night':'day')
+</script>
