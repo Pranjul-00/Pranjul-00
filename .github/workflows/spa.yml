@@ -2,38 +2,42 @@ name: Spa clock
 on:
   workflow_dispatch:
   schedule:
-    # 05:00, 07:00, 16:00, 18:00, 20:00 India time, expressed in UTC.
-    - cron: '30 1,10,12,14,23 * * *'
+    # UTC :30 includes every IST phase boundary. :00 checks halfway through.
+    - cron: '0,30 * * * *'
 permissions:
   contents: write
 concurrency: spa-clock
 jobs:
-  switch:
+  refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Point the live branch at the current animation
+      - uses: actions/checkout@v4
+      - name: Load last successful render
+        run: |
+          git fetch --depth=1 origin refs/heads/spa-live
+          git worktree add --detach "$RUNNER_TEMP/spa-live" FETCH_HEAD
+      - name: Refresh public PR totals and select the IST phase
+        id: render
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          hour=$(TZ=Asia/Kolkata date +%-H)
-          if (( hour < 5 || hour >= 20 )); then phase=night
-          elif (( hour < 7 )); then phase=dawn
-          elif (( hour < 16 )); then phase=day
-          elif (( hour < 18 )); then phase=afternoon
-          else phase=dusk
+          python3 -m pip install --quiet Pillow==12.1.1
+          if ! find /usr/share/fonts -name LiberationSans-Bold.ttf | grep -q .; then
+            sudo apt-get update -qq
+            sudo apt-get install -y fonts-liberation2
           fi
-          echo "Selected $phase at $(TZ=Asia/Kolkata date +%R) IST"
-          git_api="repos/$GITHUB_REPOSITORY/git"
-          file="spa-$phase.gif"
-          blob=$(gh api "$git_api/trees/main" --jq ".tree[] | select(.path == \"$file\") | .sha")
-          test -n "$blob"
-          parent=$(gh api "$git_api/ref/heads/spa-live" --jq .object.sha)
-          old=$(gh api "$git_api/trees/$parent" --jq '.tree[] | select(.path=="spa.gif") | .sha')
-          if [[ "$blob" == "$old" ]]; then exit 0; fi
-          tree=$(gh api "$git_api/trees" -f 'tree[][path]=spa.gif' -f 'tree[][mode]=100644' \
-            -f 'tree[][type]=blob' -f "tree[][sha]=$blob" --jq .sha)
-          commit=$(gh api "$git_api/commits" -f message="Spa · $phase" -f tree="$tree" \
-            -f "parents[]=$parent" --jq .sha)
-          gh api -X PATCH "$git_api/refs/heads/spa-live" -f sha="$commit" --silent
+          python3 .github/scripts/spa.py "$RUNNER_TEMP/spa-live"
+      - name: Publish only changed counts or lighting
+        run: |
+          cd "$RUNNER_TEMP/spa-live"
+          git add counts.json phases spa.gif
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Spa race and merged PR totals"
+          git push origin HEAD:refs/heads/spa-live
+      - name: Report a failed GitHub search after preserving the last good totals
+        if: steps.render.outputs.stale == 'true'
+        run: exit 1

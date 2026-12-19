@@ -8,6 +8,8 @@ article{border:1px solid #848d9755;padding:2.5%;border-radius:6px}
 video{width:100%;display:block;aspect-ratio:3/2}
 
 .track{position:relative}
+.totals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#ffe36a;font:bold 23px Arial,sans-serif}
+.totals rect{fill:#182534}
 .track a{position:absolute;left:2.22%;width:23.11%;height:5.16%}
 .track a:hover,.track a:focus-visible{outline:2px solid #ffe36a;background:#ffe36a22}
 
@@ -25,7 +27,14 @@ output{font-variant-numeric:tabular-nums;min-width:154px}
 <button data-time="33.2">Final duel</button></nav>
 <script>
 const track=document.querySelector('.track')
-;['rust-lang','django','uutils','CachyOS'].forEach((org,row)=>{
+const orgs=['rust-lang','django','uutils','CachyOS']
+const svgNS='http://www.w3.org/2000/svg'
+const totals=document.createElementNS(svgNS,'svg')
+totals.classList.add('totals')
+totals.setAttribute('viewBox','0 0 1200 800')
+totals.setAttribute('aria-hidden','true')
+track.append(totals)
+const cells=orgs.map((org,row)=>{
  const link=document.createElement('a')
  link.style.top=(192+31*row)/6+'%'
  link.href='https://github.com/search?type=pullrequests&q='+encodeURIComponent('is:pr is:merged author:Pranjul-00 org:'+org)
@@ -34,7 +43,36 @@ const track=document.querySelector('.track')
  link.title='View merged PRs in '+org
  link.setAttribute('aria-label',link.title)
  track.append(link)
+ const y=[275,316,357,399][row]
+ const bg=document.createElementNS(svgNS,'rect')
+ for(const [key,value] of Object.entries({x:254,y:y-14,width:44,height:28,rx:3}))bg.setAttribute(key,value)
+ const text=document.createElementNS(svgNS,'text')
+ text.setAttribute('x',293)
+ text.setAttribute('y',y+8)
+ text.setAttribute('text-anchor','end')
+ totals.append(bg,text)
+ return {link,text}
 })
+function displayCounts(counts){
+ if(!orgs.every(org=>Number.isSafeInteger(counts?.[org]) && counts[org]>=0))return
+ cells.forEach(({text,link},i)=>{
+  const org=orgs[i],value=String(counts[org])
+  text.textContent=value
+  text.style.fontSize=Math.min(23,66/value.length)+'px'
+  link.title=org+' · '+value+' merged '+(value==='1'?'PR':'PRs')
+  link.setAttribute('aria-label',link.title)
+ })
+}
+// Use a saved snapshot until the same totals as the README load.
+displayCounts({'rust-lang':3,django:2,uutils:1,CachyOS:1})
+async function refreshTotals(){
+ try {
+  const r=await fetch('https://raw.githubusercontent.com/Pranjul-00/Pranjul-00/spa-live/counts.json',{cache:'no-cache'})
+  if(r.ok)displayCounts((await r.json()).counts)
+ }catch{ /* Preserve the last totals when offline. */ }
+}
+refreshTotals()
+setInterval(refreshTotals,15*60*1000)
 const video=document.querySelector('video')
 const pause=document.querySelector('#pause')
 pause.onclick=()=>video.paused?video.play():video.pause()
