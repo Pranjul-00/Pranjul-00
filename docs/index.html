@@ -36,7 +36,11 @@ pause.onclick=()=>video.paused?video.play():video.pause()
 video.onpause=()=>pause.textContent='Play'
 video.onplay=()=>pause.textContent='Pause'
 for (const button of document.querySelectorAll('[data-time]')) {
- button.onclick=()=>{video.currentTime=Number(button.dataset.time);video.play()}
+ button.onclick=()=>{
+  video.onloadedmetadata=null
+  video.currentTime=Number(button.dataset.time)
+  video.play()
+ }
 }
 function show(theme){
  document.body.className=theme
